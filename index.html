@@ -2628,7 +2628,18 @@ function walletShim(raw) {
         const own = (accs || []).find(a => a.toLowerCase() === tx.from.toLowerCase());
         if (own) tx.from = own;
         if (tx.to) tx.to = ethers.getAddress(tx.to);
-        params = [tx];
+        try {
+          return await raw.request({ method, params: [tx] });
+        } catch (e) {
+          if (!e || e.code !== -32602) throw e;
+          // Rejected before signing, so one retry with only the basic fields is safe.
+          try {
+            return await raw.request({ method, params: [{ from: tx.from, to: tx.to, data: tx.data, value: tx.value || '0x0' }] });
+          } catch (e2) {
+            const chain = await raw.request({ method: 'eth_chainId' }).catch(() => '?');
+            throw { code: e2.code, message: '[v2] ' + e2.message + ' | from=' + tx.from + ' | accounts=' + JSON.stringify(accs) + ' | chain=' + chain };
+          }
+        }
       }
       return raw.request({ method, params });
     }
