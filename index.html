@@ -2418,7 +2418,7 @@ function switchNet(net) {
   if (walletAddress) {
     ensureCorrectNetwork()
       .then(() => {
-        if (rawWalletProvider) { walletProvider = new ethers.BrowserProvider(rawWalletProvider); return walletProvider.getSigner(); }
+        if (rawWalletProvider) { walletProvider = new ethers.BrowserProvider(walletShim(rawWalletProvider)); return walletProvider.getSigner(); }
         return walletSigner;
       })
       .then(s => { walletSigner = s; refreshWalletBalances(); })
@@ -2615,6 +2615,26 @@ async function connectWallet(preferredWallet, anchorEl) {
   return connectWithMethod('injected', preferredWallet);
 }
 
+// Some wallet browsers compare addresses case-sensitively, while ethers lowercases
+// `from`/`to` in eth_sendTransaction -> "must provide an Ethereum address" (-32602).
+// Send `from` exactly as the wallet reports it, and `to` checksummed.
+function walletShim(raw) {
+  return {
+    request: async ({ method, params }) => {
+      if (method === 'eth_sendTransaction' && params && params[0] && params[0].from) {
+        let accs = await raw.request({ method: 'eth_accounts' });
+        if (!accs || !accs.length) accs = await raw.request({ method: 'eth_requestAccounts' });
+        const tx = { ...params[0] };
+        const own = (accs || []).find(a => a.toLowerCase() === tx.from.toLowerCase());
+        if (own) tx.from = own;
+        if (tx.to) tx.to = ethers.getAddress(tx.to);
+        params = [tx];
+      }
+      return raw.request({ method, params });
+    }
+  };
+}
+
 async function connectWithMethod(method, preferredWallet) {
   try {
     const injected = getInjectedProvider(preferredWallet);
@@ -2624,7 +2644,7 @@ async function connectWithMethod(method, preferredWallet) {
     rawWalletProvider = raw;
     bindRawProviderEvents(raw);
     await ensureCorrectNetwork();
-    walletProvider = new ethers.BrowserProvider(raw);
+    walletProvider = new ethers.BrowserProvider(walletShim(raw));
     walletSigner   = await walletProvider.getSigner();
     walletAddress  = await walletSigner.getAddress();
     await onWalletConnected();
