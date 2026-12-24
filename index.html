@@ -1162,10 +1162,6 @@ button{-webkit-appearance:none;appearance:none}
               <button type="button" class="wallet-connect-square" onclick="connectWallet('okx')"><img src="okx.png" alt="OKX Wallet" class="wcs-icon"></button>
               <span class="wcs-caption">OKX</span>
             </div>
-            <div class="wallet-connect-option" data-wallet="binance">
-              <button type="button" class="wallet-connect-square" onclick="connectWallet('binance', this)"><img src="binance.png" alt="Binance Wallet" class="wcs-icon"></button>
-              <span class="wcs-caption">Binance </span>
-            </div>
           </div>
           <button type="button" class="wallet-connect-square" id="lockConnectBtn" style="display:none" onclick="disconnectWallet()"><img src="metamask.png" alt="Wallet" class="wcs-icon" id="lockConnectIcon"></button>
         </div>
@@ -1332,10 +1328,6 @@ button{-webkit-appearance:none;appearance:none}
             <button type="button" class="wallet-connect-square" onclick="connectWallet('okx')"><img src="okx.png" alt="OKX Wallet" class="wcs-icon"></button>
             <span class="wcs-caption">OKX</span>
           </div>
-          <div class="wallet-connect-option" data-wallet="binance">
-            <button type="button" class="wallet-connect-square" onclick="connectWallet('binance', this)"><img src="binance.png" alt="Binance Wallet" class="wcs-icon"></button>
-            <span class="wcs-caption">Binance</span>
-          </div>
         </div>
         <button type="button" class="wallet-connect-square" id="topupConnectBtn" style="display:none" onclick="disconnectWallet()"><img src="metamask.png" alt="Wallet" class="wcs-icon" id="topupConnectIcon"></button>
       </div>
@@ -1485,10 +1477,6 @@ button{-webkit-appearance:none;appearance:none}
             <button type="button" class="wallet-connect-square" onclick="connectWallet('okx')"><img src="okx.png" alt="OKX Wallet" class="wcs-icon"></button>
             <span class="wcs-caption">OKX</span>
           </div>
-          <div class="wallet-connect-option" data-wallet="binance">
-            <button type="button" class="wallet-connect-square" onclick="connectWallet('binance', this)"><img src="binance.png" alt="Binance Wallet" class="wcs-icon"></button>
-            <span class="wcs-caption">Binance</span>
-          </div>
         </div>
         <button type="button" class="wallet-connect-square" id="unlockConnectBtn" style="display:none" onclick="disconnectWallet()"><img src="metamask.png" alt="Wallet" class="wcs-icon" id="unlockConnectIcon"></button>
       </div>
@@ -1585,14 +1573,14 @@ button{-webkit-appearance:none;appearance:none}
       </div>
       <div class="readme-modal-body">
         <h2>What is it?</h2>
-        <p>A Bitcoin time-lock creates a special <b>Taproot address (bc1p…)</b> whose coins cannot be spent by anyone — including you — until the date and time you choose. After that moment, only the same wallet (OKX or Binance) that created it can withdraw.</p>
-        <p>It runs entirely on the <b>Bitcoin mainnet</b> and is <b>completely separate from Polygon</b>: no smart contract, no USDC/USDT, no POL, and no connection to the Polygon lock tools above. It accepts <b>OKX Wallet</b> or <b>Binance Web3 Wallet</b> (Taproot address).</p>
+        <p>A Bitcoin time-lock creates a special <b>Taproot address (bc1p…)</b> whose coins cannot be spent by anyone — including you — until the date and time you choose. After that moment, only the same wallet (OKX) that created it can withdraw.</p>
+        <p>It runs entirely on the <b>Bitcoin mainnet</b> and is <b>completely separate from Polygon</b>: no smart contract, no USDC/USDT, no POL, and no connection to the Polygon lock tools above. It accepts <b>OKX Wallet</b> (Taproot address).</p>
         <hr>
 
         <h2>Creating a lock</h2>
         <ol>
           <li>Open the <b>New Lock</b> tab.</li>
-          <li>Tap <b>Connect OKX</b> or <b>Connect Binance</b> — your Taproot address (<code>bc1p…</code>) fills in automatically.</li>
+          <li>Tap <b>Connect OKX</b> — your Taproot address (<code>bc1p…</code>) fills in automatically.</li>
           <li>Choose the <b>date and time</b> to lock until. It is always <b>UTC</b>, regardless of your device's timezone.</li>
           <li>Tap <b>Create Vault</b>. The tool generates your <b>Vault Address</b> (Taproot) — copy it.</li>
           <li>Send any amount of Bitcoin to that Vault Address from your wallet, or from any other wallet.</li>
@@ -1617,7 +1605,7 @@ button{-webkit-appearance:none;appearance:none}
         <ul>
           <li><b>Same wallet + same date and time.</b> Change even one minute and a different (empty) vault address appears.</li>
           
-          <li>Your keys never leave your wallet (OKX or Binance). The site only builds the transaction; the wallet signs it.</li>
+          <li>Your keys never leave your wallet (OKX). The site only builds the transaction; the wallet signs it.</li>
           <li>Bitcoin transactions are irreversible. Double-check the vault address before sending.</li>
           <li>Losing access to the wallet, or forgetting the exact date, means losing access to the funds.</li>
         </ul>
@@ -1629,10 +1617,10 @@ button{-webkit-appearance:none;appearance:none}
   <div class="poly-btc-divider" aria-hidden="true"></div>
   <div class="card btc-trigger-card" id="btcTriggerCard" onclick="toggleBtcModal()">
     <div class="btc-trigger-top">
-      <div class="btc-trigger-icon"><img src="binance.png" alt="Bitcoin"></div>
+      <div class="btc-trigger-icon"><span style="font-size:1.8rem;font-weight:800;color:#f7931a" aria-label="Bitcoin">₿</span></div>
       <div class="btc-trigger-text">
         <div style="font-weight:800;font-size:.95rem;font-family:'HeroFont','AppFont','SF Pro Text',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">BTC Time-lock</div>
-        <div class="muted" style="font-size:.68rem">The Bitcoin lock is set up on a Taproot address using the OKX or Binance Wallet. No OKX  exchange account is required.</div>
+        <div class="muted" style="font-size:.68rem">The Bitcoin lock is set up on a Taproot address using the OKX Wallet. No OKX  exchange account is required.</div>
       </div>
       <div class="btc-trigger-okx"><img src="okx.png" alt="OKX Wallet"></div>
     </div>
@@ -1673,10 +1661,6 @@ button{-webkit-appearance:none;appearance:none}
             <button type="button" class="wallet-connect-square" onclick="btcGetAddressFromWallet('lock','okx',this)"><img src="okx.png" alt="OKX Wallet" class="wcs-icon"></button>
             <span class="wcs-caption">Connect OKX</span>
           </div>
-          <div class="wallet-connect-option" data-wallet="binance">
-            <button type="button" class="wallet-connect-square" onclick="btcGetAddressFromWallet('lock','binance',this)"><img src="binance.png" alt="Binance Wallet" class="wcs-icon"></button>
-            <span class="wcs-caption">Connect Binance</span>
-          </div>
         </div>
 
         <div class="field" style="margin:16px 0 0">
@@ -1701,7 +1685,7 @@ button{-webkit-appearance:none;appearance:none}
         This is always <strong>UTC</strong> time
       </div>
 
-      <div class="alert alert-danger" id="btcErrMsg">⚠️ Connect OKX or Binance Wallet</div>
+      <div class="alert alert-danger" id="btcErrMsg">⚠️ Connect OKX Wallet</div>
 
       <div style="display:flex;justify-content:center"><button class="btn btn-usdt btc-gold-pill" onclick="btcGenerate()">Create Vault</button></div>
 
@@ -1732,10 +1716,6 @@ button{-webkit-appearance:none;appearance:none}
           <div class="wallet-connect-option" data-wallet="okx">
             <button type="button" class="wallet-connect-square" onclick="btcGetAddressFromWallet('withdraw','okx',this)"><img src="okx.png" alt="OKX Wallet" class="wcs-icon"></button>
             <span class="wcs-caption">Connect OKX</span>
-          </div>
-          <div class="wallet-connect-option" data-wallet="binance">
-            <button type="button" class="wallet-connect-square" onclick="btcGetAddressFromWallet('withdraw','binance',this)"><img src="binance.png" alt="Binance Wallet" class="wcs-icon"></button>
-            <span class="wcs-caption">Connect Binance</span>
           </div>
         </div>
 
@@ -2218,19 +2198,12 @@ let cdInterval        = null;
 //  - Trust Wallet app:   window.ethereum.isTrust / isTrustWallet, or "Trust/" in the UA
 //  - Coinbase Wallet app: window.ethereum.isCoinbaseWallet, or "CoinbaseWallet" in the UA
 //  - OKX Wallet app:     window.okxwallet is present, or "OKApp" in the UA
-//  - Binance app (Web3 Wallet's in-app dApp browser): window.binancew3w.ethereum is
-//    its own separate EIP-1193 provider (NOT window.ethereum). Binance ALSO sets
-//    window.ethereum.isBinance = true for compatibility with dApps that only check
-//    window.ethereum — and on top of that, Binance's window.ethereum sets isMetaMask
-//    too. So isBinance must be checked BEFORE isMetaMask, or every Binance user gets
-//    silently misdetected as MetaMask (which is exactly what was happening).
 // Checked in this order (most specific/unambiguous first) since some wallets also
 // set isMetaMask on window.ethereum for compatibility with MetaMask-only DApps.
 function detectHostWallet() {
   const ua = navigator.userAgent || '';
   if (window.okxwallet || /OKApp/i.test(ua)) return 'okx';
   const eth = window.ethereum;
-  if ((window.binancew3w && window.binancew3w.ethereum) || (eth && eth.isBinance) || /Binance/i.test(ua)) return 'binance';
   if (eth && (eth.isTrust || eth.isTrustWallet)) return 'trust';
   if (/Trust\//i.test(ua)) return 'trust';
   if (eth && eth.isCoinbaseWallet) return 'coinbase';
@@ -2518,19 +2491,6 @@ function getInjectedProvider(preferredWallet) {
   if (preferredWallet === 'okx') {
     return window.okxwallet || null;
   }
-  // Binance Web3 Wallet injects its own object too — window.binancew3w.ethereum —
-  // instead of window.ethereum. It also sets window.ethereum.isBinance = true for
-  // dApps that only check window.ethereum, so we accept either. Using plain
-  // window.ethereum unconditionally here (as the old code did) is what was silently
-  // connecting Binance users to whatever wallet happens to be registered under
-  // window.ethereum, or finding nothing and redirecting into the real MetaMask app
-  // via its deep link (kicking the user out of Binance entirely, into a different
-  // wallet with a different address — hence the "signing never succeeds" symptom).
-  if (preferredWallet === 'binance') {
-    if (window.binancew3w && window.binancew3w.ethereum) return window.binancew3w.ethereum;
-    if (window.ethereum && window.ethereum.isBinance) return window.ethereum;
-    return null;
-  }
   return window.ethereum || null;
 }
 
@@ -2555,23 +2515,6 @@ function openInCoinbaseWalletBrowser() {
 function openInOKXWalletBrowser() {
   const dappDeepLink = 'okx://wallet/dapp/url?dappUrl=' + encodeURIComponent(window.location.href);
   window.location.href = 'https://web3.okx.com/download?deeplink=' + encodeURIComponent(dappDeepLink);
-}
-
-// Binance's official deep link into its in-app dApp browser — same construction as getDeepLink() in
-// Binance's own SDK (@binance/w3w-utils, documented at developers.binance.com › Web3 Connect):
-// bnc://app.binance.com/mp/app → browser mini-page, with this page's URL (and a default chain id)
-// passed as base64 query; the https://app.binance.com/en/download?_dp=… wrapper opens the Binance
-// app if installed, or its download page if not. Inside that browser window.binancew3w.* is injected.
-function openInBinanceWalletBrowser(anchorEl) {
-  try {
-    const url  = window.location.origin + window.location.pathname;   // plain URL, as the SDK expects
-    const deep = 'bnc://app.binance.com/mp/app?appId=yFK5FCqYprrXDiVFbhyRx7'
-               + '&startPagePath=' + btoa('/pages/browser/index')
-               + '&startPageQuery=' + btoa('url=' + url + '&defaultChainId=137');
-    window.location.href = 'https://app.binance.com/en/download?_dp=' + btoa(deep);
-  } catch (e) {
-    showIconTip(anchorEl, 'Open this site from Binance App → Discover → dApp browser', 4500);
-  }
 }
 
 // Small floating tooltip anchored just above a specific icon/button, instead of the
@@ -2601,14 +2544,12 @@ async function connectWallet(preferredWallet, anchorEl) {
   connectedWalletIcon = preferredWallet === 'trust' ? 'trust.png'
                       : preferredWallet === 'coinbase' ? 'base.png'
                       : preferredWallet === 'okx' ? 'okx.png'
-                      : preferredWallet === 'binance' ? 'binance.png'
                       : 'metamask.png';
   const injected = getInjectedProvider(preferredWallet);
   if (!injected) {
     if (preferredWallet === 'trust') openInTrustWalletBrowser();
     else if (preferredWallet === 'coinbase') openInCoinbaseWalletBrowser();
     else if (preferredWallet === 'okx') openInOKXWalletBrowser();
-    else if (preferredWallet === 'binance') openInBinanceWalletBrowser(anchorEl);
     else openInMetaMaskBrowser();
     return false;
   }
@@ -5053,7 +4994,7 @@ function btcBuildVault(addr, lt, hrp, internalXOnly){
 
 /* ── App state & UI ── */
 var btcMode='lock';
-var btcConnectedProvider=null; // 'okx' | 'binance' | null
+var btcConnectedProvider=null; // 'okx' | null
 var btcPreferredWallet='okx';  // last wallet the user picked; used by callers that don't pass one
 var btcConnectedAddress=null;
 var btcWFound=null; // {address, script, scriptPubKey, utxos, lt, pk}
@@ -5171,12 +5112,9 @@ async function btcRequireOwnPubkey(addr){
   return pk.length===66 ? pk.slice(2) : pk;
 }
 
-/* ── Wallet integration — OKX Wallet + Binance Web3 Wallet ──
-   Both expose a UniSat-style Bitcoin provider to websites: OKX at window.okxwallet.bitcoin,
-   Binance at window.binancew3w.bitcoin (or window.unisat when window.unisat.isBinance).
-   MetaMask, Trust and Coinbase don't expose Bitcoin, so they are not offered here. The user only ever deals with an ADDRESS; the public
-   key is fetched here under the hood and cached (btcConnectedPubkey) purely so the wallet
-   knows which key to sign the withdrawal with later. */
+/* ── Wallet integration — OKX Wallet ──
+   The user only ever deals with an ADDRESS; the public key is fetched here and cached
+   (btcConnectedPubkey) so the wallet knows which key to sign the withdrawal with. */
 var btcConnectedPubkey=null;
 function btcFitAddr(el){ if(!el) return; el.style.height='auto'; if(el.scrollHeight>10) el.style.height=(el.scrollHeight+2)+'px'; }
 function btcShortAddr(v){ v=(v||'').trim(); return v.length>24 ? v.slice(0,12)+'…'+v.slice(-12) : v; }
@@ -5204,11 +5142,11 @@ function btcCloseAddr(id){
 }
 function btcFitAllAddr(){ ['btcLockAddr','btcWAddr'].forEach(function(id){ btcFitAddr(document.getElementById(id)); }); btcRenderAddrPills(); }
 
-// Mirrors the wallet-connect captions ("Connect OKX"/"Connect Binance" <-> "Wallet Connected")
+// Mirrors the wallet-connect captions ("Connect OKX" <-> "Wallet Connected")
 // across every wallet-connect-option in the Bitcoin section (New Lock pane and Withdraw pane).
 // Only the wallet that is actually connected turns green.
 function btcUpdateConnectUI(){
-  var names={okx:'OKX',binance:'Binance'};
+  var names={okx:'OKX'};
   document.querySelectorAll('#btcSection .wallet-connect-option[data-wallet]').forEach(function(opt){
     var w=opt.getAttribute('data-wallet');
     var btn=opt.querySelector('.wallet-connect-square');
@@ -5219,13 +5157,8 @@ function btcUpdateConnectUI(){
   });
   if(btcConnectedAddress) btcFillConnectedAddr(true);
 }
-function btcWalletName(w){ return w==='binance' ? 'Binance Wallet' : 'OKX Wallet'; }
+function btcWalletName(w){ return 'OKX Wallet'; }
 function btcGetProvider(which){
-  if(which==='binance'){
-    if(window.binancew3w && window.binancew3w.bitcoin) return window.binancew3w.bitcoin;
-    if(window.unisat && window.unisat.isBinance) return window.unisat;
-    return null;
-  }
   return (window.okxwallet && window.okxwallet.bitcoin) || null;
 }
 async function btcDetectAndConnect(which, anchorEl){
@@ -5234,21 +5167,9 @@ async function btcDetectAndConnect(which, anchorEl){
   if(p){
     try{
       var address=null, pk=null;
-      if(which==='binance'){
-        // Bitcoin lock is mainnet-only: make sure Binance is on livenet before reading the account.
-        try{ var net=await p.getNetwork(); if(net && net!=='livenet' && net!=='mainnet') await p.switchNetwork('livenet'); }catch(e){}
-        var accs=await p.requestAccounts();
-        address=(accs&&accs[0])||null;
-        pk=await p.getPublicKey();      // untweaked key for Taproot, same as OKX
-        if(address && !btcValidAddress(address)){
-          toast('⚠️ Binance Wallet returned a non-Taproot address (bc1p…). Switch to a Taproot account and try again', 'warn', 6500);
-          return null;
-        }
-      } else {
-        var o=await p.connect();
-        pk=(await p.getPublicKey())||(o&&o.compressedPublicKey);
-        address=(o&&o.address)||null;
-      }
+      var o=await p.connect();
+      pk=(await p.getPublicKey())||(o&&o.compressedPublicKey);
+      address=(o&&o.address)||null;
       if(!address || !pk) throw new Error('no account');
       btcPreferredWallet=which;
       btcConnectedProvider=which;
@@ -5262,13 +5183,8 @@ async function btcDetectAndConnect(which, anchorEl){
     }
   }
   // No injected Bitcoin provider for the chosen wallet in this browser.
-  if(which==='binance'){
-    // Outside Binance's dApp browser: open this page inside it via Binance's official deep link.
-    openInBinanceWalletBrowser(anchorEl);
-  } else {
-    // Send the user straight into OKX Wallet's in-app browser via its universal link.
-    openInOKXWalletBrowser();
-  }
+  // Send the user straight into OKX Wallet's in-app browser via its universal link.
+  openInOKXWalletBrowser();
   return null;
 }
 
@@ -5793,7 +5709,7 @@ async function btcSignWithWallet(pending, signingPubkey, useTweaked){
     autoFinalized:false,
     toSignInputs: pending.inputs.map(function(_,i){
       var o={index:i, publicKey:signingPubkey, disableTweakSigner:!useTweaked};
-      if(which!=='binance') o.useTweakedSigner=useTweaked;   // OKX flag; Binance documents disableTweakSigner only
+      o.useTweakedSigner=useTweaked;
       return o;
     })
   });
