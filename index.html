@@ -5180,6 +5180,23 @@ async function btcDetectAndConnect(which, anchorEl){
       if(address && !pk){
         try{ pk=await p.getPublicKey(); }catch(e){ lastErr=e; }
       }
+      // Some sessions only expose the key after the account is authorised: connect once more.
+      if(address && !pk){
+        await new Promise(function(r){ setTimeout(r,800); });
+        try{
+          var again=await p.connect();
+          pk=(again&&(again.publicKey||again.compressedPublicKey))||(await p.getPublicKey())||null;
+          if(again) o=again;
+        }catch(e){ lastErr=e; }
+      }
+      // Diagnostic: field names only, never their values.
+      if(address && !pk){
+        var info='connect fields: '+((o&&Object.keys(o).join(','))||'none')
+          +' | getPublicKey: '+typeof p.getPublicKey
+          +' | address: '+String(address).slice(0,4)
+          +(lastErr?' | '+(lastErr.message||lastErr.code):'');
+        throw new Error('no public key ['+info+']');
+      }
       if(!address || !pk){
         throw new Error((address?'no public key':'no address')+(lastErr?' ('+(lastErr.message||lastErr.code)+')':''));
       }
@@ -5190,7 +5207,7 @@ async function btcDetectAndConnect(which, anchorEl){
       btcUpdateConnectUI();
       return {pubkey:btcConnectedPubkey, address:btcConnectedAddress};
     }catch(e){
-      toast('⚠️ '+btcWalletName(which)+' connection failed: '+((e&&(e.message||e.code))||String(e)), 'warn', 9000);
+      toast('⚠️ '+btcWalletName(which)+' connection failed: '+((e&&(e.message||e.code))||String(e)), 'warn', 20000);
       return null;
     }
   }
