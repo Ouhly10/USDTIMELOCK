@@ -5178,7 +5178,7 @@ async function btcDetectAndConnect(which, anchorEl){
       btcUpdateConnectUI();
       return {pubkey:btcConnectedPubkey, address:btcConnectedAddress};
     }catch(e){
-      toast('⚠️ '+btcWalletName(which)+' connection was rejected or failed', 'warn');
+      toast('⚠️ '+btcWalletName(which)+' connection failed: '+((e&&(e.message||e.code))||String(e)), 'warn', 9000);
       return null;
     }
   }
