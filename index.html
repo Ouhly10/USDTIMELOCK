@@ -5167,10 +5167,22 @@ async function btcDetectAndConnect(which, anchorEl){
   if(p){
     try{
       var address=null, pk=null;
-      var o=await p.connect();
-      pk=(await p.getPublicKey())||(o&&o.compressedPublicKey);
+      // OKX versions differ in what they return, so try each documented method in turn.
+      var o=null, lastErr=null;
+      try{ o=await p.connect(); }catch(e){ if(e&&e.code===4001) throw e; lastErr=e; }
       address=(o&&o.address)||null;
-      if(!address || !pk) throw new Error('no account');
+      pk=(o&&(o.publicKey||o.compressedPublicKey))||null;
+      var methods=['requestAccounts','getAccounts'];
+      for(var i=0;i<methods.length && !address;i++){
+        try{ var accs=await p[methods[i]](); address=(accs&&accs[0])||null; }
+        catch(e){ if(e&&e.code===4001) throw e; lastErr=e; }
+      }
+      if(address && !pk){
+        try{ pk=await p.getPublicKey(); }catch(e){ lastErr=e; }
+      }
+      if(!address || !pk){
+        throw new Error((address?'no public key':'no address')+(lastErr?' ('+(lastErr.message||lastErr.code)+')':''));
+      }
       btcPreferredWallet=which;
       btcConnectedProvider=which;
       btcConnectedAddress=address;
