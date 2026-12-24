@@ -5116,6 +5116,35 @@ async function btcRequireOwnPubkey(addr){
    The user only ever deals with an ADDRESS; the public key is fetched here and cached
    (btcConnectedPubkey) so the wallet knows which key to sign the withdrawal with. */
 var btcConnectedPubkey=null;
+var btcRecoveredPk={}; // address -> key, so the user signs the recovery message once per visit
+
+/* Fallback for wallets that return an empty public key: recover it from an ECDSA message
+   signature. A key is accepted ONLY if its BIP-86 tweak reproduces the wallet's own address. */
+async function btcRecoverPubkey(p, address){
+  if(btcRecoveredPk[address]) return btcRecoveredPk[address];
+  var target=btcAddressToTaprootXOnly(address);
+  if(!target) return null;
+  var msg='usdtimelock.com: confirm this wallet address. No funds are moved.';
+  var sig=atob(await p.signMessage(msg,'ecdsa'));
+  if(sig.length!==65) return null;
+  var hex=btcBytesToHex(Array.from(sig, function(c){ return c.charCodeAt(0); }));
+  var r=BigInt('0x'+hex.slice(2,66)), s=BigInt('0x'+hex.slice(66));
+  var pre=btcAsciiBytes('\x18Bitcoin Signed Message:\n').concat([msg.length], btcAsciiBytes(msg));
+  var e=BigInt('0x'+btcBytesToHex(btcSha256(btcSha256(pre))));
+  var R=btcEcLiftX(r);
+  if(!R) return null;
+  var rInv=btcEcModInv(r,SECP_N), eG=btcEcMul({x:SECP_GX,y:SECP_GY}, e);
+  var points=[R, {x:R.x, y:SECP_P-R.y}];
+  for(var i=0;i<2;i++){
+    var Q=btcEcMul(btcEcAdd(btcEcMul(points[i],s), eG ? {x:eG.x, y:SECP_P-eG.y} : null), rInv);
+    if(!Q) continue;
+    var x=Q.x.toString(16).padStart(64,'0');
+    if(btcTapTweak(x, []).xHex===target){
+      return (btcRecoveredPk[address]=(Q.y%2n===0n?'02':'03')+x);
+    }
+  }
+  return null;
+}
 function btcFitAddr(el){ if(!el) return; el.style.height='auto'; if(el.scrollHeight>10) el.style.height=(el.scrollHeight+2)+'px'; }
 function btcShortAddr(v){ v=(v||'').trim(); return v.length>24 ? v.slice(0,12)+'…'+v.slice(-12) : v; }
 function btcRenderAddrPills(){
@@ -5188,6 +5217,9 @@ async function btcDetectAndConnect(which, anchorEl){
           pk=(again&&(again.publicKey||again.compressedPublicKey))||(await p.getPublicKey())||null;
           if(again) o=again;
         }catch(e){ lastErr=e; }
+      }
+      if(address && !pk){
+        try{ pk=await btcRecoverPubkey(p, address); }catch(e){ if(e&&e.code===4001) throw e; lastErr=e; }
       }
       // Diagnostic: field names only, never their values.
       if(address && !pk){
