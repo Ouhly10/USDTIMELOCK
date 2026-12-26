@@ -36,11 +36,11 @@
 <link rel="icon" type="image/png" sizes="32x32" href="icon-32.png"/>
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"/>
 <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png"/>
-<meta name="theme-color" content="#f2f2f7"/>
+<meta name="theme-color" content="#0b0b0d"/>
 <script>
 (function(){
-  // Light mode is always the default on every visit
-  document.documentElement.setAttribute('data-theme', 'light');
+  // Dark mode is always the default on every visit
+  document.documentElement.setAttribute('data-theme', 'dark');
 })();
 </script>
 <style>
@@ -1010,6 +1010,8 @@ button{-webkit-appearance:none;appearance:none}
 }
 .btc-result-title{font-size:.78rem;font-weight:700;color:#c66a00;margin-bottom:8px;display:flex;align-items:center;gap:6px}
 :root[data-theme="dark"] .btc-result-title{color:#f7931a}
+/* Top Up buttons: same width as the deposit amount field */
+#topupDepositCard .row2{grid-template-columns:minmax(0,230px);justify-content:center}
 </style>
 </head>
 <body>
@@ -1097,7 +1099,7 @@ button{-webkit-appearance:none;appearance:none}
         <li><b>The storage address is a smart contract, not a regular wallet.</b> Never send USDC or USDT to it as a plain transfer from a wallet or exchange — any balance sent that way cannot be recovered. Always use the "Top Up" tab inside the app itself.</li>
      
         <li>The address (creator or beneficiary) needs a small amount of <b>POL</b> to cover network fees when creating or withdrawing from a lock.</li>
-        <li>The app connects to your wallet via <b>MetaMask</b>, <b>Trust Wallet</b>, or <b>Coinbase Wallet</b> (extension or mobile app) — your private key never leaves your wallet app and is never seen by this site.</li>
+        <li>The app connects to your wallet via <b>MetaMask</b> or <b>Coinbase Wallet</b> (extension or mobile app) — your private key never leaves your wallet app and is never seen by this site.</li>
       </ul>
       <hr>
       <h2>Tech Stack</h2>
@@ -1111,7 +1113,7 @@ button{-webkit-appearance:none;appearance:none}
       <ul>
         <li>Open the app at <a href="https://usdtimelock.com" target="_blank" style="color:var(--accent2)">usdtimelock.com</a>.</li>
         <li>Choose a network: Mainnet for real use, or Testnet to try it safely first.</li>
-        <li>Connect a wallet: MetaMask, Trust Wallet, or Coinbase Wallet.</li>
+        <li>Connect a wallet: MetaMask or Coinbase Wallet.</li>
         <li>From the New Lock tab, create your first lock with a small amount to get comfortable with the flow.</li>
         <li>Track your lock from the Monitor tab until the release date.</li>
       </ul>
@@ -1149,10 +1151,6 @@ button{-webkit-appearance:none;appearance:none}
             <div class="wallet-connect-option" data-wallet="metamask">
               <button type="button" class="wallet-connect-square" onclick="connectWallet('metamask')"><img src="metamask.png" alt="MetaMask" class="wcs-icon"></button>
               <span class="wcs-caption">MetaMask</span>
-            </div>
-            <div class="wallet-connect-option" data-wallet="trust">
-              <button type="button" class="wallet-connect-square" onclick="connectWallet('trust')"><img src="trust.png" alt="Trust Wallet" class="wcs-icon"></button>
-              <span class="wcs-caption">Trust</span>
             </div>
             <div class="wallet-connect-option" data-wallet="coinbase">
               <button type="button" class="wallet-connect-square" onclick="connectWallet('coinbase')"><img src="base.png" alt="Coinbase Wallet" class="wcs-icon"></button>
@@ -1316,10 +1314,6 @@ button{-webkit-appearance:none;appearance:none}
             <button type="button" class="wallet-connect-square" onclick="connectWallet('metamask')"><img src="metamask.png" alt="MetaMask" class="wcs-icon"></button>
             <span class="wcs-caption">MetaMask</span>
           </div>
-          <div class="wallet-connect-option" data-wallet="trust">
-            <button type="button" class="wallet-connect-square" onclick="connectWallet('trust')"><img src="trust.png" alt="Trust Wallet" class="wcs-icon"></button>
-            <span class="wcs-caption">Trust</span>
-          </div>
           <div class="wallet-connect-option" data-wallet="coinbase">
             <button type="button" class="wallet-connect-square" onclick="connectWallet('coinbase')"><img src="base.png" alt="Coinbase Wallet" class="wcs-icon"></button>
             <span class="wcs-caption">Coinbase</span>
@@ -1348,9 +1342,8 @@ button{-webkit-appearance:none;appearance:none}
       </div>
     </div>
 
-    <div class="card">
-      <div class="card-title">🔍 Identify the Lock</div>
-
+    <div id="topupDepositCard" class="card">
+      <div class="card-title"><img src="pls.png" alt="" class="tab-icon"/> Additional Deposit Amount</div>
       <label class="watch-row-label"><img src="usdc.svg" alt="" class="tab-icon"/> USDC Beneficiary Address</label>
       <div class="watch-row">
         <div class="watch-input-wrap">
@@ -1381,28 +1374,8 @@ button{-webkit-appearance:none;appearance:none}
       <input type="hidden" id="topupContractAddr"/>
       <input type="hidden" id="topupBeneToken" value="usdc"/>
       <input type="hidden" id="topupLockId" value=""/>
-
-      <div id="topupLockInfo" style="display:none;margin-top:12px">
-        <div class="info-row" style="border:none;padding-bottom:2px">
-          <span class="lock-badge lb-locked" id="tuStatus"> Locked</span>
-          <span class="lock-badge" style="background:rgba(59,130,246,.1);color:var(--accent2);border:1px solid rgba(59,130,246,.2)" id="tuLockId">#0</span>
-        </div>
-        <div class="info-row" style="border:none;padding-bottom:0"><span class="info-label label-black"><img src="usd.png" alt="" class="tab-icon"/> Current Balance</span></div>
-        <div class="countdown-box amt-row" id="tuAmtBox"></div>
-        <div class="info-row" style="border:none;padding-bottom:0"><span class="info-label label-black"><img src="calendar.png" alt="" class="tab-icon"/> Releases at</span></div>
-        <div id="tuDate" style="display:flex;justify-content:center;align-items:center;gap:8px;margin:10px 0;flex-wrap:wrap"></div>
-        <div class="info-row" style="border:none;padding-bottom:0"><span class="info-label label-black"><img src="calendar.png" alt="" class="tab-icon"/> Time Remaining Until Release</span></div>
-        <div id="tuCountdownWrap">
-          <div class="countdown-box cd-compact" id="tuCountdown"></div>
-        </div>
-        <div class="info-row" style="border:none;padding-bottom:0"><span class="info-label label-black" style="font-size:.62rem"><img src="benef.png" alt="" class="tab-icon"/> Beneficiary</span></div>
-        <div class="addr-pill" id="tuBene" style="margin:10px 0">—</div>
-      </div>
       <div id="topupCheckAlert" class="alert mt8"></div>
-    </div>
 
-    <div id="topupDepositCard" class="card" style="display:none">
-      <div class="card-title"><img src="pls.png" alt="" class="tab-icon"/> Additional Deposit Amount</div>
       <div class="field">
         <label style="display:flex;align-items:center;justify-content:center;gap:6px;font-size:.82rem"><img src="usd.png" alt="" class="tab-icon"/> <span id="topupAmtTokenLabel">USDC</span> Amount to Add</label>
         <div style="display:flex;justify-content:center">
@@ -1424,6 +1397,23 @@ button{-webkit-appearance:none;appearance:none}
           <span id="topupExecTxt">② Deposit ➕</span>
         </button>
       </div>
+    </div>
+
+    <div id="topupLockInfo" class="card" style="display:none">
+      <div class="info-row" style="border:none;padding-bottom:2px">
+        <span class="lock-badge lb-locked" id="tuStatus"> Locked</span>
+        <span class="lock-badge" style="background:rgba(59,130,246,.1);color:var(--accent2);border:1px solid rgba(59,130,246,.2)" id="tuLockId">#0</span>
+      </div>
+      <div class="info-row" style="border:none;padding-bottom:0"><span class="info-label label-black"><img src="usd.png" alt="" class="tab-icon"/> Current Balance</span></div>
+      <div class="countdown-box amt-row" id="tuAmtBox"></div>
+      <div class="info-row" style="border:none;padding-bottom:0"><span class="info-label label-black"><img src="calendar.png" alt="" class="tab-icon"/> Releases at</span></div>
+      <div id="tuDate" style="display:flex;justify-content:center;align-items:center;gap:8px;margin:10px 0;flex-wrap:wrap"></div>
+      <div class="info-row" style="border:none;padding-bottom:0"><span class="info-label label-black"><img src="calendar.png" alt="" class="tab-icon"/> Time Remaining Until Release</span></div>
+      <div id="tuCountdownWrap">
+        <div class="countdown-box cd-compact" id="tuCountdown"></div>
+      </div>
+      <div class="info-row" style="border:none;padding-bottom:0"><span class="info-label label-black" style="font-size:.62rem"><img src="benef.png" alt="" class="tab-icon"/> Beneficiary</span></div>
+      <div class="addr-pill" id="tuBene" style="margin:10px 0">—</div>
     </div>
   </div>
 
@@ -1464,10 +1454,6 @@ button{-webkit-appearance:none;appearance:none}
           <div class="wallet-connect-option" data-wallet="metamask">
             <button type="button" class="wallet-connect-square" onclick="connectWallet('metamask')"><img src="metamask.png" alt="MetaMask" class="wcs-icon"></button>
             <span class="wcs-caption">MetaMask</span>
-          </div>
-          <div class="wallet-connect-option" data-wallet="trust">
-            <button type="button" class="wallet-connect-square" onclick="connectWallet('trust')"><img src="trust.png" alt="Trust Wallet" class="wcs-icon"></button>
-            <span class="wcs-caption">Trust</span>
           </div>
           <div class="wallet-connect-option" data-wallet="coinbase">
             <button type="button" class="wallet-connect-square" onclick="connectWallet('coinbase')"><img src="base.png" alt="Coinbase Wallet" class="wcs-icon"></button>
@@ -2200,7 +2186,6 @@ let cdInterval        = null;
 // wallet app open). Each wallet marks its injected provider (or the page's user
 // agent) in its own way:
 //  - MetaMask app:      window.ethereum.isMetaMask
-//  - Trust Wallet app:   window.ethereum.isTrust / isTrustWallet, or "Trust/" in the UA
 //  - Coinbase Wallet app: window.ethereum.isCoinbaseWallet, or "CoinbaseWallet" in the UA
 //  - OKX Wallet app:     window.okxwallet is present, or "OKApp" in the UA
 // Checked in this order (most specific/unambiguous first) since some wallets also
@@ -2209,8 +2194,6 @@ function detectHostWallet() {
   const ua = navigator.userAgent || '';
   if (window.okxwallet || /OKApp/i.test(ua)) return 'okx';
   const eth = window.ethereum;
-  if (eth && (eth.isTrust || eth.isTrustWallet)) return 'trust';
-  if (/Trust\//i.test(ua)) return 'trust';
   if (eth && eth.isCoinbaseWallet) return 'coinbase';
   if (/CoinbaseWallet/i.test(ua)) return 'coinbase';
   if (eth && eth.isMetaMask) return 'metamask';
@@ -2470,7 +2453,7 @@ function applyTopupTokenUI(tokenKey) {
 }
 
 // ─────────────────────────────────────────────
-//  WALLET CONNECT (injected wallet only — MetaMask or Trust Wallet)
+//  WALLET CONNECT (injected wallet only — MetaMask, Coinbase or OKX)
 //  No custodial keys are ever entered into this site: the connected wallet
 //  (extension, or in-app dApp browser) holds the private key and signs every
 //  transaction itself, after the user approves it in its own UI.
@@ -2480,7 +2463,7 @@ let walletSigner    = null; // ethers.JsonRpcSigner
 let walletAddress   = null;
 let rawWalletProvider = null; // the raw EIP-1193 object itself (the injected wallet's provider)
 let connectedWalletIcon = 'metamask.png'; // which icon to show once connected
-let lastPreferredWallet = null; // 'metamask' | 'trust' | 'coinbase' | 'okx', kept for silent reconnects
+let lastPreferredWallet = null; // 'metamask' | 'coinbase' | 'okx', kept for silent reconnects
 
 // Only injected wallets are connected to directly (extension, or any wallet's in-app browser —
 // this is the reliable path: same webview, no app-switch, no SDK, nothing that can hang).
@@ -2502,11 +2485,6 @@ function getInjectedProvider(preferredWallet) {
 function openInMetaMaskBrowser() {
   const target = window.location.href;
   window.location.href = 'https://metamask.app.link/dapp/' + target.replace(/^https?:\/\//, '');
-}
-
-function openInTrustWalletBrowser() {
-  const target = window.location.href;
-  window.location.href = 'https://link.trustwallet.com/open_url?coin_id=60&url=' + encodeURIComponent(target);
 }
 
 function openInCoinbaseWalletBrowser() {
@@ -2546,14 +2524,12 @@ function showIconTip(anchorEl, msg, dur = 4000) {
 async function connectWallet(preferredWallet, anchorEl) {
   preferredWallet = preferredWallet || lastPreferredWallet || 'metamask';
   lastPreferredWallet = preferredWallet;
-  connectedWalletIcon = preferredWallet === 'trust' ? 'trust.png'
-                      : preferredWallet === 'coinbase' ? 'base.png'
+  connectedWalletIcon = preferredWallet === 'coinbase' ? 'base.png'
                       : preferredWallet === 'okx' ? 'okx.png'
                       : 'metamask.png';
   const injected = getInjectedProvider(preferredWallet);
   if (!injected) {
-    if (preferredWallet === 'trust') openInTrustWalletBrowser();
-    else if (preferredWallet === 'coinbase') openInCoinbaseWalletBrowser();
+    if (preferredWallet === 'coinbase') openInCoinbaseWalletBrowser();
     else if (preferredWallet === 'okx') openInOKXWalletBrowser();
     else openInMetaMaskBrowser();
     return false;
@@ -4279,6 +4255,13 @@ function renderTuAmt(amount, tok) {
 
 // auto-trigger when a valid storage address is entered/pasted in the Top Up tab
 let topupContractTimer = null;
+// The deposit card is always visible; this only clears the previously selected lock.
+function resetTopupDeposit() {
+  topupLockData = null;
+  document.getElementById('topupExecBtn').disabled = true;
+  document.getElementById('topupPreview').style.display = 'none';
+  clearAlert(document.getElementById('topupAlert'));
+}
 function onTopupContractInput() {
   clearTimeout(topupContractTimer);
   const val = document.getElementById('topupContractAddr').value.trim();
@@ -4287,7 +4270,7 @@ function onTopupContractInput() {
   } else {
     if (topupCardInterval) { clearInterval(topupCardInterval); topupCardInterval = null; }
     document.getElementById('topupLockInfo').style.display    = 'none';
-    document.getElementById('topupDepositCard').style.display = 'none';
+    resetTopupDeposit();
     clearAlert(document.getElementById('topupCheckAlert'));
   }
 }
@@ -4297,7 +4280,7 @@ async function checkTopupLock() {
   clearAlert(alertEl);
   if (topupCardInterval) { clearInterval(topupCardInterval); topupCardInterval = null; }
   document.getElementById('topupLockInfo').style.display    = 'none';
-  document.getElementById('topupDepositCard').style.display = 'none';
+  resetTopupDeposit();
 
   const beneficiary = normalizeAddress(document.getElementById('topupContractAddr').value);
   if (!beneficiary) { showAlert(alertEl, 'Enter a valid beneficiary address (0x...).', 'danger'); return; }
@@ -4360,7 +4343,6 @@ async function checkTopupLock() {
     }
 
     document.getElementById('topupLockInfo').style.display    = 'block';
-    document.getElementById('topupDepositCard').style.display = 'block';
 
     // Refresh the wallet balance box matching this specific lock's token, if a wallet is already connected
     if (walletAddress) {
@@ -4403,6 +4385,7 @@ function updateTopupPreview() {
 async function doTopupApprove() {
   const alertEl = document.getElementById('topupAlert');
   clearAlert(alertEl);
+  if (!topupLockData) { showAlert(alertEl, 'Enter a beneficiary address first.', 'danger'); return; }
   if (!walletSigner) { showAlert(alertEl, 'Connect your wallet first.', 'danger'); return; }
   // Native POL has no allowance to approve — nothing to do here, ② Deposit sends it directly.
   if (isNativeToken(currentNet, (topupLockData && topupLockData.tokenKey) || 'usdc')) {
