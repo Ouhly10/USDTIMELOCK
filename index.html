@@ -1343,7 +1343,6 @@ button{-webkit-appearance:none;appearance:none}
     </div>
 
     <div id="topupDepositCard" class="card">
-      <div class="card-title"><img src="pls.png" alt="" class="tab-icon"/> Additional Deposit Amount</div>
       <label class="watch-row-label"><img src="usdc.svg" alt="" class="tab-icon"/> USDC Beneficiary Address</label>
       <div class="watch-row">
         <div class="watch-input-wrap">
@@ -1377,7 +1376,7 @@ button{-webkit-appearance:none;appearance:none}
       <div id="topupCheckAlert" class="alert mt8"></div>
 
       <div class="field">
-        <label style="display:flex;align-items:center;justify-content:center;gap:6px;font-size:.82rem"><img src="usd.png" alt="" class="tab-icon"/> <span id="topupAmtTokenLabel">USDC</span> Amount to Add</label>
+        <label style="display:flex;align-items:center;justify-content:center;gap:6px;font-size:.82rem"><img src="usd.png" alt="" class="tab-icon"/> <span id="topupAmtTokenLabel"></span> Amount to Add</label>
         <div style="display:flex;justify-content:center">
           <div class="amt-flip-wrap amt-flip-wrap-green">
             <input type="number" id="topupAmt" placeholder="0.00" min="0" step="0.01" oninput="updateTopupPreview()" class="amt-flip-input"/>
@@ -4258,6 +4257,7 @@ let topupContractTimer = null;
 // The deposit card is always visible; this only clears the previously selected lock.
 function resetTopupDeposit() {
   topupLockData = null;
+  document.getElementById('topupAmtTokenLabel').textContent = '';
   document.getElementById('topupExecBtn').disabled = true;
   document.getElementById('topupPreview').style.display = 'none';
   clearAlert(document.getElementById('topupAlert'));
