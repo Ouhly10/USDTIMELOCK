@@ -180,6 +180,14 @@ body{
   padding-right:var(--safe-right);
 }
 
+/* PAGE BACKGROUND — bw.png (light) / bb.png (dark) */
+body::before{
+  content:'';position:fixed;top:0;left:0;right:0;height:100vh;height:100lvh;
+  z-index:-1;pointer-events:none;
+  background:url('bw.png') center/cover no-repeat;
+}
+:root[data-theme="dark"] body::before{background-image:url('bb.png')}
+
 /* BANNER IMAGE */
 .app-banner{
   width:100%;
@@ -1012,6 +1020,15 @@ button{-webkit-appearance:none;appearance:none}
 :root[data-theme="dark"] .btc-result-title{color:#f7931a}
 /* Top Up buttons: same width as the deposit amount field */
 #topupDepositCard .row2{grid-template-columns:minmax(0,230px);justify-content:center}
+
+/* SEE-THROUGH CARDS — keeps the page background visible */
+.card,.hero{background:rgba(255,255,255,.42);-webkit-backdrop-filter:blur(1px);backdrop-filter:blur(1px)}
+:root[data-theme="dark"] .card,:root[data-theme="dark"] .hero{background:rgba(255,255,255,.06);-webkit-backdrop-filter:blur(1px);backdrop-filter:blur(1px)}
+/* no outer box around the Bitcoin OKX connect area */
+.hero.btc-wallet-card,:root[data-theme="dark"] .hero.btc-wallet-card{
+  background:transparent;border:none;box-shadow:none;
+  -webkit-backdrop-filter:none;backdrop-filter:none;padding-left:0;padding-right:0;
+}
 </style>
 </head>
 <body>
