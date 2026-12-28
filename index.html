@@ -1029,6 +1029,39 @@ button{-webkit-appearance:none;appearance:none}
   background:transparent;border:none;box-shadow:none;
   -webkit-backdrop-filter:none;backdrop-filter:none;padding-left:0;padding-right:0;
 }
+
+/* CHIP IN — one row of currency pills under the address fields */
+.chip-box{margin-top:16px;text-align:center}
+.chip-title{display:block;font-size:.74rem;font-weight:600;color:var(--muted2);margin-bottom:8px}
+.chip-row{display:flex;gap:8px;direction:ltr}
+.chip-pill{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:7px;height:42px;padding:0 8px;border-radius:999px;border:1px solid;font-family:inherit;font-size:.82rem;font-weight:700;color:var(--text);cursor:pointer;transition:transform .15s ease}
+.chip-pill:active{transform:scale(.95)}
+.chip-pill img{width:22px;height:22px;object-fit:contain}
+.chip-usdc{background:rgba(39,117,202,.2);border-color:rgba(39,117,202,.55)}
+.chip-usdt{background:rgba(38,161,123,.2);border-color:rgba(38,161,123,.55)}
+.chip-pol{background:rgba(130,71,229,.2);border-color:rgba(130,71,229,.55)}
+
+/* Address fields tinted like their Chip in pill */
+:root .watch-input-wrap input[id$="_usdc"]{background:rgba(39,117,202,.2);border-color:rgba(39,117,202,.55)}
+:root .watch-input-wrap input[id$="_usdt"]{background:rgba(38,161,123,.2);border-color:rgba(38,161,123,.55)}
+:root .watch-input-wrap input[id$="_pol"]{background:rgba(130,71,229,.2);border-color:rgba(130,71,229,.55)}
+/* Chip in: title on the far left with heart, light coin names */
+.chip-title{display:flex;align-items:center;justify-content:flex-start;gap:6px;direction:ltr}
+.chip-title img{width:20px;height:20px;object-fit:contain}
+.chip-pill{justify-content:flex-start;padding:0 12px;font-weight:400}
+
+/* Small "Paste" pill inside address fields */
+.paste-pill{flex-shrink:0;height:28px;padding:0 11px;border-radius:999px;border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.7);color:var(--text);font-family:inherit;font-size:.7rem;font-weight:600;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.08)}
+.paste-usdc{color:#2775ca}.paste-usdt{color:#1f8a6a}.paste-pol{color:#8247e5}
+.paste-pill:active{opacity:.6}
+:root[data-theme="dark"] .paste-pill{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.14);color:var(--text)}
+.watch-input-wrap .paste-pill{position:absolute;z-index:2;left:6px;top:50%;transform:translateY(-50%)}
+.watch-input-wrap input{padding-left:66px}
+.chip-box.card{margin-top:0}
+.chip-pill{color:var(--muted2)}
+.chip-title img{margin-left:4px}
+.chip-pill{height:30px;font-size:.76rem}
+.chip-pill img{width:18px;height:18px}
 </style>
 </head>
 <body>
@@ -1359,38 +1392,48 @@ button{-webkit-appearance:none;appearance:none}
       </div>
     </div>
 
-    <div id="topupDepositCard" class="card">
+    <div class="card">
       <label class="watch-row-label"><img src="usdc.svg" alt="" class="tab-icon"/> USDC Beneficiary Address</label>
       <div class="watch-row">
         <div class="watch-input-wrap">
-          <button type="button" class="wr-icon-btn" title="Paste" onclick="pasteToTopupRow('usdc')"><img src="pst.png" alt="Paste"></button>
+          <button type="button" class="paste-pill paste-usdc" onclick="pasteToTopupRow('usdc')">Paste</button>
           <input type="text" id="topupContractAddr_usdc" placeholder="0x..." style="direction:ltr" oninput="onTopupRowInput('usdc')"/>
         </div>
-        <div class="wr-tip-col"><span class="wr-tip-label">Chip in</span><button type="button" class="wr-icon-btn" title="Tip me in USDC" onclick="tipToTopupRow('usdc')"><img src="tip.png" alt="Tip"></button></div>
       </div>
 
       <label class="watch-row-label" style="margin-top:12px"><img src="usdt.svg" alt="" class="tab-icon"/> USDT Beneficiary Address</label>
       <div class="watch-row">
         <div class="watch-input-wrap">
-          <button type="button" class="wr-icon-btn" title="Paste" onclick="pasteToTopupRow('usdt')"><img src="paste2.png" alt="Paste"></button>
+          <button type="button" class="paste-pill paste-usdt" onclick="pasteToTopupRow('usdt')">Paste</button>
           <input type="text" id="topupContractAddr_usdt" placeholder="0x..." style="direction:ltr" oninput="onTopupRowInput('usdt')"/>
         </div>
-        <div class="wr-tip-col"><span class="wr-tip-label">Chip in</span><button type="button" class="wr-icon-btn" title="Tip me in USDT" onclick="tipToTopupRow('usdt')"><img src="tip2.png" alt="Tip"></button></div>
       </div>
 
       <label class="watch-row-label" style="margin-top:12px"><img src="matic.svg" alt="" class="tab-icon"/> POL Beneficiary Address</label>
       <div class="watch-row">
         <div class="watch-input-wrap">
-          <button type="button" class="wr-icon-btn" title="Paste" onclick="pasteToTopupRow('pol')"><img src="pst3.png" alt="Paste"></button>
+          <button type="button" class="paste-pill paste-pol" onclick="pasteToTopupRow('pol')">Paste</button>
           <input type="text" id="topupContractAddr_pol" placeholder="0x..." style="direction:ltr" oninput="onTopupRowInput('pol')"/>
         </div>
-        <div class="wr-tip-col"><span class="wr-tip-label">Chip in</span><button type="button" class="wr-icon-btn" title="Tip me in POL" onclick="tipToTopupRow('pol')"><img src="tip3.png" alt="Tip"></button></div>
       </div>
+
 
       <input type="hidden" id="topupContractAddr"/>
       <input type="hidden" id="topupBeneToken" value="usdc"/>
       <input type="hidden" id="topupLockId" value=""/>
       <div id="topupCheckAlert" class="alert mt8"></div>
+    </div>
+
+    <div class="card chip-box">
+      <span class="chip-title"><img src="tip0.png" alt="">Chip in</span>
+      <div class="chip-row">
+        <button type="button" class="chip-pill chip-usdc" title="Tip me in USDC" onclick="tipToTopupRow('usdc')"><img src="tip.png" alt=""><span>USDC</span></button>
+        <button type="button" class="chip-pill chip-usdt" title="Tip me in USDT" onclick="tipToTopupRow('usdt')"><img src="tip2.png" alt=""><span>USDT</span></button>
+        <button type="button" class="chip-pill chip-pol" title="Tip me in POL" onclick="tipToTopupRow('pol')"><img src="tip3.png" alt=""><span>POL</span></button>
+      </div>
+    </div>
+
+    <div id="topupDepositCard" class="card">
 
       <div class="field">
         <label style="display:flex;align-items:center;justify-content:center;gap:6px;font-size:.82rem"><img src="usd.png" alt="" class="tab-icon"/> <span id="topupAmtTokenLabel"></span> Amount to Add</label>
@@ -1444,20 +1487,26 @@ button{-webkit-appearance:none;appearance:none}
       <div class="field">
         <label class="watch-row-label"><img src="usdc.svg" alt="" class="tab-icon"/> USDC Beneficiary Address</label>
         <div class="watch-row">
-          <button type="button" class="wr-icon-btn" title="Paste" onclick="pasteToUnlockRow('usdc')"><img src="pst.png" alt="Paste"></button>
-          <input type="text" id="unlockContractAddr_usdc" placeholder="0x..." style="direction:ltr" oninput="onUnlockRowInput('usdc')"/>
+          <div class="watch-input-wrap">
+            <button type="button" class="paste-pill paste-usdc" onclick="pasteToUnlockRow('usdc')">Paste</button>
+            <input type="text" id="unlockContractAddr_usdc" placeholder="0x..." style="direction:ltr" oninput="onUnlockRowInput('usdc')"/>
+          </div>
         </div>
 
         <label class="watch-row-label" style="margin-top:12px"><img src="usdt.svg" alt="" class="tab-icon"/> USDT Beneficiary Address</label>
         <div class="watch-row">
-          <button type="button" class="wr-icon-btn" title="Paste" onclick="pasteToUnlockRow('usdt')"><img src="paste2.png" alt="Paste"></button>
-          <input type="text" id="unlockContractAddr_usdt" placeholder="0x..." style="direction:ltr" oninput="onUnlockRowInput('usdt')"/>
+          <div class="watch-input-wrap">
+            <button type="button" class="paste-pill paste-usdt" onclick="pasteToUnlockRow('usdt')">Paste</button>
+            <input type="text" id="unlockContractAddr_usdt" placeholder="0x..." style="direction:ltr" oninput="onUnlockRowInput('usdt')"/>
+          </div>
         </div>
 
         <label class="watch-row-label" style="margin-top:12px"><img src="matic.svg" alt="" class="tab-icon"/> POL Beneficiary Address</label>
         <div class="watch-row">
-          <button type="button" class="wr-icon-btn" title="Paste" onclick="pasteToUnlockRow('pol')"><img src="pst3.png" alt="Paste"></button>
-          <input type="text" id="unlockContractAddr_pol" placeholder="0x..." style="direction:ltr" oninput="onUnlockRowInput('pol')"/>
+          <div class="watch-input-wrap">
+            <button type="button" class="paste-pill paste-pol" onclick="pasteToUnlockRow('pol')">Paste</button>
+            <input type="text" id="unlockContractAddr_pol" placeholder="0x..." style="direction:ltr" oninput="onUnlockRowInput('pol')"/>
+          </div>
         </div>
 
         <input type="hidden" id="unlockContractAddr"/>
@@ -1529,33 +1578,40 @@ button{-webkit-appearance:none;appearance:none}
       <label class="watch-row-label"><img src="usdc.svg" alt="" class="tab-icon"/> USDC Beneficiary Address</label>
       <div class="watch-row">
         <div class="watch-input-wrap">
-          <button type="button" class="wr-icon-btn" title="Paste" onclick="pasteToWatchRow('usdc')"><img src="pst.png" alt="Paste"></button>
+          <button type="button" class="paste-pill paste-usdc" onclick="pasteToWatchRow('usdc')">Paste</button>
           <input type="text" id="watchContractAddr_usdc" placeholder="0x..." style="direction:ltr" oninput="onWatchRowInput('usdc')"/>
         </div>
-        <div class="wr-tip-col"><span class="wr-tip-label">Chip in</span><button type="button" class="wr-icon-btn" title="Tip me in USDC" onclick="tipToWatchRow('usdc')"><img src="tip.png" alt="Tip"></button></div>
       </div>
 
       <label class="watch-row-label" style="margin-top:12px"><img src="usdt.svg" alt="" class="tab-icon"/> USDT Beneficiary Address</label>
       <div class="watch-row">
         <div class="watch-input-wrap">
-          <button type="button" class="wr-icon-btn" title="Paste" onclick="pasteToWatchRow('usdt')"><img src="paste2.png" alt="Paste"></button>
+          <button type="button" class="paste-pill paste-usdt" onclick="pasteToWatchRow('usdt')">Paste</button>
           <input type="text" id="watchContractAddr_usdt" placeholder="0x..." style="direction:ltr" oninput="onWatchRowInput('usdt')"/>
         </div>
-        <div class="wr-tip-col"><span class="wr-tip-label">Chip in</span><button type="button" class="wr-icon-btn" title="Tip me in USDT" onclick="tipToWatchRow('usdt')"><img src="tip2.png" alt="Tip"></button></div>
       </div>
 
       <label class="watch-row-label" style="margin-top:12px"><img src="matic.svg" alt="" class="tab-icon"/> POL Beneficiary Address</label>
       <div class="watch-row">
         <div class="watch-input-wrap">
-          <button type="button" class="wr-icon-btn" title="Paste" onclick="pasteToWatchRow('pol')"><img src="pst3.png" alt="Paste"></button>
+          <button type="button" class="paste-pill paste-pol" onclick="pasteToWatchRow('pol')">Paste</button>
           <input type="text" id="watchContractAddr_pol" placeholder="0x..." style="direction:ltr" oninput="onWatchRowInput('pol')"/>
         </div>
-        <div class="wr-tip-col"><span class="wr-tip-label">Chip in</span><button type="button" class="wr-icon-btn" title="Tip me in POL" onclick="tipToWatchRow('pol')"><img src="tip3.png" alt="Tip"></button></div>
       </div>
+
 
       <input type="hidden" id="watchContractAddr"/>
       <input type="hidden" id="watchBeneToken" value="usdc"/>
       <div id="watchAlert" class="alert mt8"></div>
+    </div>
+
+    <div class="card chip-box">
+      <span class="chip-title"><img src="tip0.png" alt="">Chip in</span>
+      <div class="chip-row">
+        <button type="button" class="chip-pill chip-usdc" title="Tip me in USDC" onclick="tipToWatchRow('usdc')"><img src="tip.png" alt=""><span>USDC</span></button>
+        <button type="button" class="chip-pill chip-usdt" title="Tip me in USDT" onclick="tipToWatchRow('usdt')"><img src="tip2.png" alt=""><span>USDT</span></button>
+        <button type="button" class="chip-pill chip-pol" title="Tip me in POL" onclick="tipToWatchRow('pol')"><img src="tip3.png" alt=""><span>POL</span></button>
+      </div>
     </div>
 
     <div id="watchInfo" style="display:none" class="card">
