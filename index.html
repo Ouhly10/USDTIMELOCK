@@ -2651,36 +2651,56 @@ async function connectWithMethod(method, preferredWallet) {
     await onWalletConnected();
     return true;
   } catch (e) {
-    toast('❌ ' + (e.shortMessage || e.message || String(e)), 'danger', 4000);
+    toast('❌ ' + (e.shortMessage || e.message || String(e)), 'danger', 8000);
     return false;
   }
 }
 
-// Prompts the wallet to switch to the currently selected network (Polygon Mainnet/Amoy);
-// if the wallet doesn't have it registered yet, offers to add it.
+// Makes sure the wallet is on the selected network (Polygon Mainnet/Amoy).
+// OKX sometimes rejects the switch request (provider not ready yet, or a different
+// error code than 4902), so: check first, then switch, then add, then retry once.
 async function ensureCorrectNetwork() {
   const raw = rawWalletProvider;
   if (!raw) return;
   const cfg = NETS[currentNet];
   const chainIdHex = '0x' + cfg.chainId.toString(16);
-  try {
-    await raw.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: chainIdHex }] });
-  } catch (switchErr) {
-    if (switchErr && switchErr.code === 4902) {
-      await raw.request({
-        method: 'wallet_addEthereumChain',
-        params: [{
-          chainId: chainIdHex,
-          chainName: currentNet === 'main' ? 'Polygon Mainnet' : 'Polygon Amoy Testnet',
-          nativeCurrency: { name: 'POL', symbol: 'POL', decimals: 18 },
-          rpcUrls: [cfg.rpc, ...(cfg.rpcFallbacks || [])],
-          blockExplorerUrls: [cfg.contractExplorer.replace(/\/address\/$/, '')]
-        }]
-      });
-    } else {
-      throw switchErr;
+  const onTarget = async () => {
+    try { return Number(await raw.request({ method: 'eth_chainId' })) === cfg.chainId; }
+    catch { return false; }
+  };
+  const switchChain = () => raw.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: chainIdHex }] });
+  // 4001 = user rejected, -32002 = a request is already open: never re-prompt on these
+  const isFinal = e => e && (e.code === 4001 || e.code === -32002);
+  if (await onTarget()) return;
+  let lastErr;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      await switchChain();
+      if (await onTarget()) return;
+    } catch (e) {
+      if (isFinal(e)) throw e;
+      lastErr = e;
+      try {
+        await raw.request({
+          method: 'wallet_addEthereumChain',
+          params: [{
+            chainId: chainIdHex,
+            chainName: currentNet === 'main' ? 'Polygon Mainnet' : 'Polygon Amoy Testnet',
+            nativeCurrency: { name: 'POL', symbol: 'POL', decimals: 18 },
+            rpcUrls: [cfg.rpc, ...(cfg.rpcFallbacks || [])],
+            blockExplorerUrls: [cfg.contractExplorer.replace(/\/address\/$/, '')]
+          }]
+        });
+        if (await onTarget()) return;
+      } catch (addErr) {
+        if (isFinal(addErr)) throw addErr;
+      }
     }
+    await new Promise(r => setTimeout(r, 800));
+    if (await onTarget()) return;
   }
+  throw new Error('Could not switch to Polygon. In OKX, select a wallet with an EVM (0x) address, choose the Polygon network, then tap OKX again.'
+    + (lastErr && lastErr.message ? ' (' + lastErr.message + ')' : ''));
 }
 
 function disconnectWallet() {
@@ -2697,8 +2717,10 @@ function disconnectWallet() {
 // Keep the app in sync if the user switches accounts or networks, or disconnects, from
 // inside the wallet itself — works the same way for an injected wallet and for the
 // WalletConnect-connected provider, since both implement the same EIP-1193 events.
+const boundProviders = new WeakSet(); // bind listeners once per provider, not on every retry
 function bindRawProviderEvents(raw) {
-  if (!raw || !raw.on) return;
+  if (!raw || !raw.on || boundProviders.has(raw)) return;
+  boundProviders.add(raw);
   raw.on('accountsChanged', async (accs) => {
     if (!accs || !accs.length) { disconnectWallet(); return; }
     // BUG FIX: this used to only update `walletAddress` and leave `walletSigner` pointing
