@@ -2609,6 +2609,33 @@ async function connectWallet(preferredWallet, anchorEl, followWallet = true) {
 // Some wallet browsers compare addresses case-sensitively, while ethers lowercases
 // `from`/`to` in eth_sendTransaction -> "must provide an Ethereum address" (-32602).
 // Send `from` exactly as the wallet reports it, and `to` checksummed.
+// Reads go to the site's own RPCs: some wallets' built-in nodes fail ("Network error"),
+// e.g. on Amoy. The wallet is only needed for accounts, network switching and signing.
+const READ_METHODS = new Set(['eth_blockNumber', 'eth_call', 'eth_estimateGas', 'eth_getBalance',
+  'eth_getCode', 'eth_getTransactionByHash', 'eth_getTransactionReceipt', 'eth_getBlockByNumber',
+  'eth_gasPrice', 'eth_maxPriorityFeePerGas', 'eth_feeHistory']);
+
+async function siteRpc(method, params) {
+  const cfg = NETS[currentNet];
+  for (const url of [cfg.rpc, ...(cfg.rpcFallbacks || [])]) {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 6000);
+    let reply;
+    try {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params: params || [] }),
+        signal: ctl.signal
+      });
+      reply = await res.json();
+    } catch { continue; } finally { clearTimeout(timer); }
+    if (reply && 'result' in reply) return reply.result;
+    if (reply && reply.error && /revert/i.test(reply.error.message || '')) throw reply.error;
+  }
+  throw new Error('All network RPCs failed');
+}
+
 function walletShim(raw) {
   return {
     request: async ({ method, params }) => {
@@ -2632,6 +2659,10 @@ function walletShim(raw) {
             throw { code: e2.code, message: '[v2] ' + e2.message + ' | from=' + tx.from + ' | accounts=' + JSON.stringify(accs) + ' | chain=' + chain };
           }
         }
+      }
+      if (READ_METHODS.has(method)) {
+        try { return await siteRpc(method, params); }
+        catch (e) { if (e && e.data !== undefined) throw e; } // otherwise let the wallet try
       }
       return raw.request({ method, params });
     }
@@ -3760,7 +3791,7 @@ async function doWithdraw() {
         isNoFunds
           ? '⚠️ Insufficient POL balance — add POL to the beneficiary address to pay withdrawal fees.'
           : /network error/i.test(msg)
-            ? `❌ Your wallet could not reach the network${method ? ' (' + method + ')' : ''}. Check the wallet activity first; if nothing is pending, change the Polygon RPC in your wallet and try again.`
+            ? `❌ Your wallet could not reach the network${method ? ' (' + method + ')' : ''}. Check the wallet activity first; if nothing is pending, change the ${currentNet === 'main' ? 'Polygon' : 'Amoy'} RPC in your wallet and try again.`
             : '❌ ' + msg.slice(0, 160),
         isNoFunds ? 'warn' : 'danger');
       btn.disabled = false;
