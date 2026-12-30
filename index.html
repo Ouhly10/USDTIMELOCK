@@ -2589,7 +2589,8 @@ function showIconTip(anchorEl, msg, dur = 4000) {
   setTimeout(() => tip.remove(), dur);
 }
 
-async function connectWallet(preferredWallet, anchorEl) {
+// followWallet: only a tap on Connect lets the wallet pick the page's network.
+async function connectWallet(preferredWallet, anchorEl, followWallet = true) {
   preferredWallet = preferredWallet || lastPreferredWallet || 'metamask';
   lastPreferredWallet = preferredWallet;
   connectedWalletIcon = preferredWallet === 'coinbase' ? 'base.png'
@@ -2602,7 +2603,7 @@ async function connectWallet(preferredWallet, anchorEl) {
     else openInMetaMaskBrowser();
     return false;
   }
-  return connectWithMethod('injected', preferredWallet);
+  return connectWithMethod('injected', preferredWallet, followWallet);
 }
 
 // Some wallet browsers compare addresses case-sensitively, while ethers lowercases
@@ -2679,7 +2680,7 @@ async function adoptWalletNetwork(raw) {
   }
 }
 
-async function connectWithMethod(method, preferredWallet) {
+async function connectWithMethod(method, preferredWallet, followWallet = true) {
   try {
     const injected = getInjectedProvider(preferredWallet);
     if (!injected) { openInMetaMaskBrowser(); return false; }
@@ -2687,7 +2688,8 @@ async function connectWithMethod(method, preferredWallet) {
     await requestAccountsOnAnyNet(raw);
     rawWalletProvider = raw;
     bindRawProviderEvents(raw);
-    await adoptWalletNetwork(raw);
+    if (followWallet) await adoptWalletNetwork(raw);
+    else await ensureCorrectNetwork(); // keep the network chosen on the page
     walletProvider = new ethers.BrowserProvider(walletShim(raw));
     walletSigner   = await walletProvider.getSigner();
     walletAddress  = await walletSigner.getAddress();
@@ -2781,7 +2783,7 @@ function bindRawProviderEvents(raw) {
     onWalletConnected();
   });
   raw.on('chainChanged', () => {
-    if (walletAddress) connectWallet();
+    if (walletAddress) connectWallet(null, null, false);
   });
   raw.on('disconnect', () => disconnectWallet());
 }
