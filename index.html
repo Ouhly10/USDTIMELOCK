@@ -2613,6 +2613,7 @@ function walletShim(raw) {
   return {
     request: async ({ method, params }) => {
       if (method === 'eth_sendTransaction' && params && params[0] && params[0].from) {
+        await ensureCorrectNetwork(); // never send on a chain other than the page's
         let accs = await raw.request({ method: 'eth_accounts' });
         if (!accs || !accs.length) accs = await raw.request({ method: 'eth_requestAccounts' });
         const tx = { ...params[0] };
@@ -2717,34 +2718,38 @@ async function ensureCorrectNetwork() {
   // 4001 = user rejected, -32002 = a request is already open: never re-prompt on these
   const isFinal = e => e && (e.code === 4001 || e.code === -32002);
   if (await onTarget()) return;
-  let lastErr;
-  for (let attempt = 0; attempt < 2; attempt++) {
-    try {
-      await switchChain();
-      if (await onTarget()) return;
-    } catch (e) {
-      if (isFinal(e)) throw e;
-      lastErr = e;
-      try {
-        await raw.request({
-          method: 'wallet_addEthereumChain',
-          params: [{
-            chainId: chainIdHex,
-            chainName: currentNet === 'main' ? 'Polygon Mainnet' : 'Polygon Amoy Testnet',
-            nativeCurrency: { name: 'POL', symbol: 'POL', decimals: 18 },
-            rpcUrls: [cfg.rpc, ...(cfg.rpcFallbacks || [])],
-            blockExplorerUrls: [cfg.contractExplorer.replace(/\/address\/$/, '')]
-          }]
-        });
-        if (await onTarget()) return;
-      } catch (addErr) {
-        if (isFinal(addErr)) throw addErr;
-      }
+  // Some wallets report the new chain a moment late: wait instead of asking again.
+  const settled = async () => {
+    for (let i = 0; i < 10; i++) {
+      if (await onTarget()) return true;
+      await new Promise(r => setTimeout(r, 500));
     }
-    await new Promise(r => setTimeout(r, 800));
-    if (await onTarget()) return;
+    return false;
+  };
+  let lastErr;
+  try {
+    await switchChain();
+  } catch (e) {
+    if (isFinal(e)) throw e;
+    lastErr = e;
+    try {
+      // the switch failed, so the wallet may not know this chain yet
+      await raw.request({
+        method: 'wallet_addEthereumChain',
+        params: [{
+          chainId: chainIdHex,
+          chainName: currentNet === 'main' ? 'Polygon Mainnet' : 'Polygon Amoy Testnet',
+          nativeCurrency: { name: 'POL', symbol: 'POL', decimals: 18 },
+          rpcUrls: [cfg.rpc, ...(cfg.rpcFallbacks || [])],
+          blockExplorerUrls: [cfg.contractExplorer.replace(/\/address\/$/, '')]
+        }]
+      });
+    } catch (addErr) {
+      if (isFinal(addErr)) throw addErr;
+    }
   }
-  throw new Error('Could not switch to Polygon. In OKX, select a wallet with an EVM (0x) address, choose the Polygon network, then tap OKX again.'
+  if (await settled()) return;
+  throw new Error('Could not switch network. Choose ' + (currentNet === 'main' ? 'Polygon' : 'Polygon Amoy') + ' inside your wallet, then try again.'
     + (lastErr && lastErr.message ? ' (' + lastErr.message + ')' : ''));
 }
 
@@ -2782,8 +2787,17 @@ function bindRawProviderEvents(raw) {
     }
     onWalletConnected();
   });
-  raw.on('chainChanged', () => {
-    if (walletAddress) connectWallet(null, null, false);
+  // Refresh only. Requesting a network switch from this event made the wallet's
+  // network sheet reopen again and again.
+  raw.on('chainChanged', async () => {
+    if (!walletAddress) return;
+    try {
+      walletProvider = new ethers.BrowserProvider(walletShim(raw));
+      walletSigner   = await walletProvider.getSigner(walletAddress);
+      await refreshWalletBalances();
+    } catch {
+      // the next send surfaces any real problem
+    }
   });
   raw.on('disconnect', () => disconnectWallet());
 }
