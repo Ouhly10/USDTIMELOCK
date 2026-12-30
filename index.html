@@ -2636,15 +2636,58 @@ function walletShim(raw) {
   };
 }
 
+// The user rejected, or a request is already open: never prompt again.
+// (A "not support" message is retried even if the wallet labels it as a rejection.)
+function isUserStop(e) {
+  return !!e && (e.code === 4001 || e.code === -32002) && !/not support/i.test(e.message || '');
+}
+
+// Connect on whatever network the wallet is on. If it refuses, move it to one of
+// our two networks (the one shown on the page first) and ask again.
+async function requestAccountsOnAnyNet(raw) {
+  try { return await raw.request({ method: 'eth_requestAccounts' }); }
+  catch (first) {
+    if (isUserStop(first)) throw first;
+    for (const net of [currentNet, currentNet === 'main' ? 'test' : 'main']) {
+      try {
+        await raw.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: '0x' + NETS[net].chainId.toString(16) }] });
+        return await raw.request({ method: 'eth_requestAccounts' });
+      } catch (e) {
+        if (isUserStop(e)) throw e;
+      }
+    }
+    throw first;
+  }
+}
+
+// The page follows the wallet: Mainnet or Amoy, whichever it is already on.
+// On any other chain, try the page's network, then the other one.
+async function adoptWalletNetwork(raw) {
+  const chain = Number(await raw.request({ method: 'eth_chainId' }).catch(() => 0));
+  const found = Object.keys(NETS).find(k => NETS[k].chainId === chain);
+  if (found) {
+    if (found !== currentNet) switchNet(found);
+    return;
+  }
+  const original = currentNet;
+  try { await ensureCorrectNetwork(); }
+  catch (first) {
+    if (isUserStop(first)) throw first;
+    switchNet(original === 'main' ? 'test' : 'main');
+    try { await ensureCorrectNetwork(); }
+    catch (e) { switchNet(original); throw e; }
+  }
+}
+
 async function connectWithMethod(method, preferredWallet) {
   try {
     const injected = getInjectedProvider(preferredWallet);
     if (!injected) { openInMetaMaskBrowser(); return false; }
-    await injected.request({ method: 'eth_requestAccounts' });
     const raw = injected;
+    await requestAccountsOnAnyNet(raw);
     rawWalletProvider = raw;
     bindRawProviderEvents(raw);
-    await ensureCorrectNetwork();
+    await adoptWalletNetwork(raw);
     walletProvider = new ethers.BrowserProvider(walletShim(raw));
     walletSigner   = await walletProvider.getSigner();
     walletAddress  = await walletSigner.getAddress();
@@ -3674,14 +3717,38 @@ async function doWithdraw() {
       'success');
     btn.disabled = true;
   } catch(e) {
-    const msg = e.reason || e.message || String(e);
+    // ethers wraps wallet errors as "could not coalesce error"; the real reason is in e.error.message
+    const real   = (e.error && e.error.message) || (e.info && e.info.error && e.info.error.message);
+    const method = e.payload && e.payload.method;
+    const msg = e.reason || real || e.shortMessage || e.message || String(e);
     const isNoFunds = /insufficient funds|INSUFFICIENT_FUNDS/i.test(msg);
-    showAlert(alertEl,
-      isNoFunds
-        ? '⚠️ Insufficient POL balance — add POL to the beneficiary address to pay withdrawal fees.'
-        : '❌ ' + (e.reason || (e.message || '').slice(0, 120) || String(e)),
-      isNoFunds ? 'warn' : 'danger');
-    btn.disabled = false;
+
+    // A network error can arrive after the wallet already broadcast the transaction,
+    // so check the chain through our own RPCs before reporting a failure.
+    let done = false;
+    try {
+      const reader = new ethers.Contract(unlockLockInfo.contract,
+        getTimeLockAbi(currentNet, unlockLockInfo.tokenKey || 'usdc'), buildProvider(currentNet));
+      const lk = await Promise.race([
+        reader.getLock(BigInt(unlockLockInfo.lockId)),
+        new Promise((_, reject) => setTimeout(() => reject(new Error('rpc-timeout')), 8000))
+      ]);
+      done = !!lk.withdrawn;
+    } catch {}
+
+    if (done) {
+      showAlert(alertEl, '✅ Withdrawal successful — confirmed on-chain.', 'success');
+      btn.disabled = true;
+    } else {
+      showAlert(alertEl,
+        isNoFunds
+          ? '⚠️ Insufficient POL balance — add POL to the beneficiary address to pay withdrawal fees.'
+          : /network error/i.test(msg)
+            ? `❌ Your wallet could not reach the network${method ? ' (' + method + ')' : ''}. Check the wallet activity first; if nothing is pending, change the Polygon RPC in your wallet and try again.`
+            : '❌ ' + msg.slice(0, 160),
+        isNoFunds ? 'warn' : 'danger');
+      btn.disabled = false;
+    }
   } finally {
     txt.innerHTML = '<img src="withdraw.png" alt="" style="width:22px;height:22px;vertical-align:middle;margin-left:6px"> <span style="font-size:1rem;font-weight:700">Withdraw</span>';
   }
